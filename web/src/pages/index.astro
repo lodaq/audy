@@ -4,30 +4,30 @@ import Layout from '../layouts/Layout.astro';
 import DemoPlayer from '../components/DemoPlayer.astro';
 import audyIcon from '../assets/audy-icon.png';
 
-const features = [
+const pillars = [
   {
-    title: 'Instant Playback',
-    description: 'Built around a single persistent mpv IPC engine on Linux and native audio backends elsewhere — zero startup lag.',
+    title: 'Focused 3-Part Audio UX',
+    description: 'Only a collapsible Sidebar, Tracks, and Player. Zero video chrome, nested menus, or window clutter.',
   },
   {
-    title: 'Zero Bloat',
-    description: 'No Electron, no bundled browser, no background telemetry. Minimal memory and CPU footprint at all times.',
+    title: 'Per-Track Resume Bookmarks',
+    description: 'Automatically remembers your exact timestamp in mixes, podcasts, and lectures, clearing only on completion.',
   },
   {
-    title: 'Smart Queue & Resume',
-    description: 'Per-track position memory, repeat off/all/one, shuffle, and instant end-of-track advance.',
+    title: 'Non-Destructive M3U Curation',
+    description: 'Create, reorder, and custom-title playlists without ever moving, renaming, or touching your audio files.',
   },
   {
-    title: 'Portable M3U Playlists',
-    description: 'Plain-text .m3u playlists stored locally. Your library stays yours with zero lock-in.',
+    title: 'Performance First',
+    description: 'Single persistent mpv IPC engine on Linux and native backends elsewhere — instant response, minimal CPU and RAM.',
   },
   {
-    title: 'One Design System',
-    description: 'Shared semantic color, spacing, and typography tokens across Noctalia, web, mobile, and desktop.',
+    title: 'Smart Playback Ergonomics',
+    description: 'Non-repeating shuffle cycles, instant end-of-track advance, repeat off/all/one, and keyboard-first control.',
   },
   {
-    title: 'Keyboard-First Control',
-    description: 'Navigate playlists, seek, and toggle playback without lifting your hands from the keyboard.',
+    title: 'One Unified Design System',
+    description: 'Shared semantic tokens across Noctalia, web, Android, iOS, macOS, and Windows — zero custom font bloat.',
   },
 ];
 
@@ -78,7 +78,7 @@ const platforms = [
 
       <nav aria-label="Primary" class="flex items-center gap-5 text-sm text-on-surface-variant">
         <a href="#demo" class="hidden transition-colors hover:text-on-surface sm:inline">Demo</a>
-        <a href="#features" class="hidden transition-colors hover:text-on-surface sm:inline">Features</a>
+        <a href="#features" class="hidden transition-colors hover:text-on-surface sm:inline">Why audy</a>
         <a href="#platforms" class="transition-colors hover:text-on-surface">Platforms</a>
         <button
           id="audy-theme-toggle"
@@ -100,7 +100,7 @@ const platforms = [
 
   <main id="top">
     <!-- Hero -->
-    <section class="mx-auto max-w-5xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
+    <section class="mx-auto max-w-5xl px-4 pb-14 pt-16 sm:px-6 sm:pt-24">
       <div class="flex flex-col items-start gap-6">
         <div class="inline-flex items-center gap-2 rounded-full border border-outline bg-surface-container px-3 py-1 text-xs font-mono text-on-surface-variant">
           <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
@@ -123,7 +123,7 @@ const platforms = [
         </div>
 
         <p class="max-w-2xl text-base leading-relaxed text-on-surface-variant sm:text-lg">
-          <strong>audy</strong> is a minimal, high-performance audio player built for people who care about instant response, clean design, and zero bloat.
+          <strong>audy</strong> is a performance-first audio player built around three elements: a collapsible <strong>Sidebar</strong>, <strong>Tracks</strong>, and a <strong>Player</strong>. Powered by <code class="rounded bg-surface-container px-1.5 py-0.5 font-mono text-xs">mpv</code> speed without VLC or CLI friction.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -146,22 +146,22 @@ const platforms = [
     <!-- Interactive Demo Player -->
     <section id="demo" class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <div class="mb-6 flex flex-col gap-2">
-        <h2 class="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Interactive Demo</h2>
+        <h2 class="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Three Elements. Zero Clutter.</h2>
         <p class="text-sm text-on-surface-variant">
-          Native <code class="rounded bg-surface-container px-1.5 py-0.5 font-mono text-xs">&lt;audio&gt;</code> playback with vanilla JS — zero frameworks, styled with the shared audy design system.
+          Collapsible Sidebar, Tracks, and Player — native <code class="rounded bg-surface-container px-1.5 py-0.5 font-mono text-xs">&lt;audio&gt;</code> with zero framework overhead.
         </p>
       </div>
       <DemoPlayer />
     </section>
 
-    <!-- Features -->
+    <!-- Why audy vs VLC & mpv -->
     <section id="features" class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
       <div class="mb-8 flex flex-col gap-2">
-        <h2 class="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Built for performance</h2>
-        <p class="text-sm text-on-surface-variant">Every detail is engineered to stay fast, predictable, and visually consistent.</p>
+        <h2 class="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Why audy instead of VLC or mpv</h2>
+        <p class="text-sm text-on-surface-variant">mpv's playback speed with an audio-first library, resume bookmarks, and portable M3U playlists.</p>
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map((f) => (
+        {pillars.map((f) => (
           <article class="rounded-xl border border-outline-subtle bg-surface p-5">
             <h3 class="text-base font-semibold text-on-surface">{f.title}</h3>
             <p class="mt-2 text-sm leading-relaxed text-on-surface-variant">{f.description}</p>
@@ -188,8 +188,8 @@ const platforms = [
                 class:list={[
                   'rounded-full px-2.5 py-0.5 text-xs font-mono',
                   p.available
-                    ? 'bg-accent/15 text-accent border border-accent/30'
-                    : 'bg-surface-container text-on-surface-variant border border-outline-subtle',
+                    ? 'border border-accent/30 bg-accent/15 text-accent'
+                    : 'border border-outline-subtle bg-surface-container text-on-surface-variant',
                 ]}
               >
                 {p.status}
@@ -226,7 +226,7 @@ noctalia msg plugins enable sebaq/audy</code></pre>
       </div>
       <div class="flex items-center gap-5 text-xs font-mono">
         <a href="#demo" class="hover:text-on-surface">Demo</a>
-        <a href="#features" class="hover:text-on-surface">Features</a>
+        <a href="#features" class="hover:text-on-surface">Why audy</a>
         <a href="#platforms" class="hover:text-on-surface">Platforms</a>
       </div>
     </div>

@@ -1,59 +1,136 @@
 ---
-const tracks = [
+const playlists = [
   {
-    id: 'ambient-pulse',
-    title: 'Ambient Pulse',
-    artist: 'audy synth · 220 Hz A3',
-    duration: '0:12',
-    src: '/audio/ambient-pulse.mp3',
+    id: 'synth',
+    name: 'synth',
+    tracks: [
+      { id: 'ambient-pulse', title: 'Ambient Pulse', duration: '0:12', src: '/audio/ambient-pulse.mp3' },
+      { id: 'night-drive', title: 'Night Drive', duration: '0:12', src: '/audio/night-drive.mp3' },
+      { id: 'clear-morning', title: 'Clear Morning', duration: '0:12', src: '/audio/clear-morning.mp3' },
+    ],
   },
   {
-    id: 'night-drive',
-    title: 'Night Drive',
-    artist: 'audy synth · 196 Hz G3',
-    duration: '0:12',
-    src: '/audio/night-drive.mp3',
-  },
-  {
-    id: 'clear-morning',
-    title: 'Clear Morning',
-    artist: 'audy synth · 261 Hz C4',
-    duration: '0:12',
-    src: '/audio/clear-morning.mp3',
+    id: 'focus',
+    name: 'focus',
+    tracks: [
+      { id: 'clear-morning', title: 'Clear Morning', duration: '0:12', src: '/audio/clear-morning.mp3' },
+      { id: 'ambient-pulse', title: 'Ambient Pulse', duration: '0:12', src: '/audio/ambient-pulse.mp3' },
+    ],
   },
 ];
 ---
 
 <div
   id="audy-demo"
-  class="rounded-2xl border border-outline bg-surface p-5 sm:p-6 shadow-sm"
-  data-tracks={JSON.stringify(tracks)}
+  class="overflow-hidden rounded-2xl border border-outline bg-surface shadow-sm"
+  data-playlists={JSON.stringify(playlists)}
 >
   <audio id="audy-audio" preload="metadata"></audio>
 
-  <div class="flex flex-col gap-5">
-    <!-- Now Playing Header -->
-    <div class="flex items-center justify-between gap-4">
-      <div class="min-w-0">
-        <p class="text-xs font-mono uppercase tracking-wider text-primary">Now Playing</p>
-        <h3 id="audy-track-title" class="truncate text-lg font-semibold text-on-surface">
-          {tracks[0].title}
-        </h3>
-        <p id="audy-track-artist" class="truncate text-sm text-on-surface-variant">
-          {tracks[0].artist}
-        </p>
+  <div class="grid md:grid-cols-[200px_1fr]" id="audy-demo-grid">
+    <!-- 1. Collapsible Sidebar -->
+    <aside
+      id="audy-sidebar"
+      class="border-b border-outline-subtle bg-surface-container/60 p-3 md:border-b-0 md:border-r"
+      aria-label="Sidebar"
+    >
+      <div class="mb-2 flex items-center justify-between px-1.5">
+        <span class="text-xs font-mono uppercase tracking-wider text-on-surface-variant">Library</span>
+        <button
+          id="audy-sidebar-collapse"
+          type="button"
+          aria-label="Collapse sidebar"
+          class="rounded-lg p-1 text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
       </div>
-      <span
-        id="audy-state-badge"
-        class="shrink-0 rounded-full border border-outline bg-surface-container px-3 py-1 text-xs font-mono text-on-surface-variant"
-        aria-live="polite"
-      >
-        Ready
-      </span>
-    </div>
+      <ul id="audy-playlist-nav" class="flex gap-1.5 overflow-x-auto md:flex-col">
+        {playlists.map((pl, idx) => (
+          <li>
+            <button
+              type="button"
+              data-playlist-index={idx}
+              class:list={[
+                'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
+                idx === 0
+                  ? 'bg-primary/15 font-medium text-primary'
+                  : 'text-on-surface-variant hover:bg-surface-high hover:text-on-surface',
+              ]}
+            >
+              <span class="truncate">{pl.name}</span>
+              <span class="text-xs font-mono tabular-nums opacity-75">{pl.tracks.length}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </aside>
 
-    <!-- Seek Bar -->
-    <div class="flex flex-col gap-1.5">
+    <!-- 2. Tracks -->
+    <div class="flex flex-col p-4 sm:p-5">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <button
+            id="audy-sidebar-expand"
+            type="button"
+            aria-label="Expand sidebar"
+            class="hidden rounded-lg border border-outline bg-surface-container p-1.5 text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <h3 id="audy-active-playlist" class="truncate text-lg font-bold text-on-surface">
+            {playlists[0].name}
+          </h3>
+          <select
+            id="audy-compact-select"
+            aria-label="Select playlist"
+            class="hidden rounded-lg border border-outline bg-surface-container px-2 py-1 text-xs font-mono text-on-surface"
+          >
+            {playlists.map((pl, idx) => (
+              <option value={idx}>{pl.name}</option>
+            ))}
+          </select>
+        </div>
+        <span
+          id="audy-state-badge"
+          class="shrink-0 rounded-full border border-outline bg-surface-container px-2.5 py-0.5 text-xs font-mono text-on-surface-variant"
+          aria-live="polite"
+        >
+          Ready
+        </span>
+      </div>
+
+      <ul id="audy-track-list" class="divide-y divide-outline-subtle rounded-xl border border-outline-subtle bg-surface-container/40" role="listbox" aria-label="Tracks">
+        {playlists[0].tracks.map((track, idx) => (
+          <li>
+            <button
+              type="button"
+              data-track-index={idx}
+              class:list={[
+                'flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-surface-high/70',
+                idx === 0 ? 'font-medium text-primary' : 'text-on-surface',
+              ]}
+            >
+              <span class="flex min-w-0 items-center gap-3">
+                <span class="w-4 text-xs font-mono text-on-surface-variant">{idx + 1}</span>
+                <span class="truncate">{track.title}</span>
+              </span>
+              <span class="shrink-0 text-xs font-mono tabular-nums text-on-surface-variant">{track.duration}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. Player (Transport Bar) -->
+  <div class="border-t border-outline-subtle bg-surface-container/70 px-4 py-3.5 sm:px-5">
+    <div class="mb-2.5 flex items-center gap-3">
+      <span id="audy-time-current" class="w-9 text-xs font-mono tabular-nums text-on-surface-variant">0:00</span>
       <label for="audy-seek" class="sr-only">Seek track position</label>
       <input
         id="audy-seek"
@@ -62,23 +139,24 @@ const tracks = [
         max="100"
         value="0"
         step="0.1"
-        class="h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-high accent-primary"
+        class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-surface-high accent-primary"
       />
-      <div class="flex justify-between text-xs font-mono tabular-nums text-on-surface-variant">
-        <span id="audy-time-current">0:00</span>
-        <span id="audy-time-total">0:12</span>
-      </div>
+      <span id="audy-time-total" class="w-9 text-right text-xs font-mono tabular-nums text-on-surface-variant">0:12</span>
     </div>
 
-    <!-- Transport Controls -->
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <p id="audy-track-title" class="truncate text-sm font-semibold text-on-surface">{playlists[0].tracks[0].title}</p>
+        <p id="audy-track-origin" class="truncate text-xs text-on-surface-variant">{playlists[0].name}</p>
+      </div>
+
+      <div class="flex items-center gap-1.5">
         <button
           id="audy-shuffle"
           type="button"
           aria-pressed="false"
           aria-label="Toggle shuffle"
-          class="rounded-lg border border-outline bg-surface-container px-2.5 py-2 text-xs font-mono text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface aria-pressed:border-primary aria-pressed:text-primary"
+          class="rounded-lg border border-outline bg-surface px-2 py-1.5 text-xs font-mono text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface aria-pressed:border-primary aria-pressed:text-primary"
         >
           Shuffle
         </button>
@@ -86,7 +164,7 @@ const tracks = [
           id="audy-prev"
           type="button"
           aria-label="Previous track"
-          class="rounded-lg border border-outline bg-surface-container p-2 text-on-surface transition-colors hover:bg-surface-high"
+          class="rounded-lg border border-outline bg-surface p-2 text-on-surface transition-colors hover:bg-surface-high"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
@@ -96,7 +174,7 @@ const tracks = [
           id="audy-play"
           type="button"
           aria-label="Play"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary transition-colors hover:bg-primary-hover"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-on-primary transition-colors hover:bg-primary-hover"
         >
           <svg id="audy-icon-play" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M8 5v14l11-7z" />
@@ -109,7 +187,7 @@ const tracks = [
           id="audy-next"
           type="button"
           aria-label="Next track"
-          class="rounded-lg border border-outline bg-surface-container p-2 text-on-surface transition-colors hover:bg-surface-high"
+          class="rounded-lg border border-outline bg-surface p-2 text-on-surface transition-colors hover:bg-surface-high"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
@@ -119,13 +197,13 @@ const tracks = [
           id="audy-repeat"
           type="button"
           aria-label="Repeat mode: off"
-          class="rounded-lg border border-outline bg-surface-container px-2.5 py-2 text-xs font-mono text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface"
+          class="rounded-lg border border-outline bg-surface px-2 py-1.5 text-xs font-mono text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface"
         >
           Repeat: Off
         </button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="hidden items-center gap-2 sm:flex">
         <label for="audy-volume" class="text-xs font-mono text-on-surface-variant">Vol</label>
         <input
           id="audy-volume"
@@ -135,32 +213,10 @@ const tracks = [
           step="0.05"
           value="0.8"
           aria-label="Volume"
-          class="h-1.5 w-24 cursor-pointer appearance-none rounded-full bg-surface-high accent-primary"
+          class="h-1.5 w-20 cursor-pointer appearance-none rounded-full bg-surface-high accent-primary"
         />
       </div>
     </div>
-
-    <!-- Playlist -->
-    <ul id="audy-playlist" class="divide-y divide-outline-subtle rounded-xl border border-outline-subtle bg-surface-container/60" role="listbox" aria-label="Demo playlist">
-      {tracks.map((track, idx) => (
-        <li>
-          <button
-            type="button"
-            data-track-index={idx}
-            class:list={[
-              'flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-surface-high/70',
-              idx === 0 ? 'text-primary font-medium' : 'text-on-surface',
-            ]}
-          >
-            <span class="flex items-center gap-3 min-w-0">
-              <span class="w-4 text-xs font-mono text-on-surface-variant">{idx + 1}</span>
-              <span class="truncate">{track.title}</span>
-            </span>
-            <span class="shrink-0 text-xs font-mono tabular-nums text-on-surface-variant">{track.duration}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
   </div>
 </div>
 
@@ -170,17 +226,20 @@ const tracks = [
     const audio = document.getElementById('audy-audio') as HTMLAudioElement | null;
     if (!root || !audio) return;
 
-    const tracks = JSON.parse(root.dataset.tracks || '[]') as Array<{
-      id: string;
-      title: string;
-      artist: string;
-      duration: string;
-      src: string;
-    }>;
-    if (!tracks.length) return;
+    type Track = { id: string; title: string; duration: string; src: string };
+    type Playlist = { id: string; name: string; tracks: Track[] };
+    const playlists = JSON.parse(root.dataset.playlists || '[]') as Playlist[];
+    if (!playlists.length) return;
 
+    const grid = document.getElementById('audy-demo-grid')!;
+    const sidebar = document.getElementById('audy-sidebar')!;
+    const collapseBtn = document.getElementById('audy-sidebar-collapse')!;
+    const expandBtn = document.getElementById('audy-sidebar-expand')!;
+    const compactSelect = document.getElementById('audy-compact-select') as HTMLSelectElement;
+    const activePlEl = document.getElementById('audy-active-playlist')!;
+    const trackListEl = document.getElementById('audy-track-list')!;
     const titleEl = document.getElementById('audy-track-title')!;
-    const artistEl = document.getElementById('audy-track-artist')!;
+    const originEl = document.getElementById('audy-track-origin')!;
     const badgeEl = document.getElementById('audy-state-badge')!;
     const seekEl = document.getElementById('audy-seek') as HTMLInputElement;
     const curEl = document.getElementById('audy-time-current')!;
@@ -193,12 +252,14 @@ const tracks = [
     const shuffleBtn = document.getElementById('audy-shuffle')!;
     const repeatBtn = document.getElementById('audy-repeat')!;
     const volEl = document.getElementById('audy-volume') as HTMLInputElement;
-    const trackBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-track-index]'));
+    const plBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-playlist-index]'));
 
-    let index = 0;
+    let plIdx = 0;
+    let trackIdx = 0;
     let shuffle = false;
     let repeat: 'off' | 'all' | 'one' = 'off';
     let seeking = false;
+    const bookmarks = new Map<string, number>();
 
     const fmt = (sec: number) => {
       if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -207,117 +268,137 @@ const tracks = [
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     };
 
+    const saveBookmark = () => {
+      const src = audio.getAttribute('src');
+      if (src && !audio.ended && audio.currentTime > 0) bookmarks.set(src, audio.currentTime);
+    };
+
     const syncUI = () => {
       const playing = !audio.paused && !audio.ended;
       iconPlay.classList.toggle('hidden', playing);
       iconPause.classList.toggle('hidden', !playing);
       playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
       badgeEl.textContent = playing ? 'Playing' : (audio.currentTime > 0 ? 'Paused' : 'Ready');
-      trackBtns.forEach((btn, i) => {
-        btn.classList.toggle('text-primary', i === index);
-        btn.classList.toggle('font-medium', i === index);
-        btn.classList.toggle('text-on-surface', i !== index);
+      plBtns.forEach((btn, i) => {
+        btn.classList.toggle('bg-primary/15', i === plIdx);
+        btn.classList.toggle('text-primary', i === plIdx);
+        btn.classList.toggle('font-medium', i === plIdx);
+        btn.classList.toggle('text-on-surface-variant', i !== plIdx);
+      });
+      Array.from(trackListEl.querySelectorAll<HTMLButtonElement>('[data-track-index]')).forEach((btn, i) => {
+        btn.classList.toggle('text-primary', i === trackIdx);
+        btn.classList.toggle('font-medium', i === trackIdx);
+        btn.classList.toggle('text-on-surface', i !== trackIdx);
       });
     };
 
-    const load = (nextIndex: number, autoplay = false) => {
-      index = (nextIndex + tracks.length) % tracks.length;
-      const track = tracks[index];
+    const loadTrack = (nextIdx: number, autoplay = false, resume = true) => {
+      saveBookmark();
+      const tracks = playlists[plIdx].tracks;
+      trackIdx = (nextIdx + tracks.length) % tracks.length;
+      const track = tracks[trackIdx];
       audio.src = track.src;
       titleEl.textContent = track.title;
-      artistEl.textContent = track.artist;
+      originEl.textContent = playlists[plIdx].name;
       totEl.textContent = track.duration;
-      curEl.textContent = '0:00';
+      const saved = resume ? (bookmarks.get(track.src) || 0) : 0;
+      audio.currentTime = saved;
+      curEl.textContent = fmt(saved);
       seekEl.value = '0';
-      if (autoplay) {
-        audio.play().catch(() => {});
-      }
+      if (autoplay) audio.play().catch(() => {});
       syncUI();
     };
 
+    const renderTracks = () => {
+      const pl = playlists[plIdx];
+      activePlEl.textContent = pl.name;
+      compactSelect.value = String(plIdx);
+      trackListEl.innerHTML = pl.tracks
+        .map((t, i) => `
+          <li>
+            <button type="button" data-track-index="${i}" class="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-surface-high/70 ${i === trackIdx ? 'font-medium text-primary' : 'text-on-surface'}">
+              <span class="flex min-w-0 items-center gap-3">
+                <span class="w-4 text-xs font-mono text-on-surface-variant">${i + 1}</span>
+                <span class="truncate">${t.title}</span>
+              </span>
+              <span class="shrink-0 text-xs font-mono tabular-nums text-on-surface-variant">${t.duration}</span>
+            </button>
+          </li>`)
+        .join('');
+      Array.from(trackListEl.querySelectorAll<HTMLButtonElement>('[data-track-index]')).forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          if (i === trackIdx) audio.paused ? audio.play().catch(() => {}) : audio.pause();
+          else loadTrack(i, true);
+        });
+      });
+    };
+
+    const setCollapsed = (collapsed: boolean) => {
+      sidebar.classList.toggle('hidden', collapsed);
+      expandBtn.classList.toggle('hidden', !collapsed);
+      compactSelect.classList.toggle('hidden', !collapsed);
+      grid.classList.toggle('md:grid-cols-[200px_1fr]', !collapsed);
+    };
+
     const next = (fromEnd = false) => {
+      const tracks = playlists[plIdx].tracks;
+      if (fromEnd) bookmarks.delete(tracks[trackIdx].src);
       if (fromEnd && repeat === 'one') {
         audio.currentTime = 0;
         audio.play().catch(() => {});
         return;
       }
       if (shuffle && tracks.length > 1) {
-        let pick = index;
-        while (pick === index) pick = Math.floor(Math.random() * tracks.length);
-        load(pick, true);
+        let pick = trackIdx;
+        while (pick === trackIdx) pick = Math.floor(Math.random() * tracks.length);
+        loadTrack(pick, true, false);
         return;
       }
-      if (index + 1 < tracks.length) {
-        load(index + 1, true);
-      } else if (repeat === 'all' || !fromEnd) {
-        load(0, true);
-      } else {
-        syncUI();
-      }
+      if (trackIdx + 1 < tracks.length) loadTrack(trackIdx + 1, true, false);
+      else if (repeat === 'all' || !fromEnd) loadTrack(0, true, false);
+      else syncUI();
     };
 
     audio.volume = Number(volEl.value);
-    load(0, false);
+    loadTrack(0, false, false);
+    renderTracks();
 
-    playBtn.addEventListener('click', () => {
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      } else {
-        audio.pause();
-      }
+    collapseBtn.addEventListener('click', () => setCollapsed(true));
+    expandBtn.addEventListener('click', () => setCollapsed(false));
+    compactSelect.addEventListener('change', () => {
+      plIdx = Number(compactSelect.value);
+      trackIdx = 0;
+      renderTracks();
+      loadTrack(0, false);
     });
+    plBtns.forEach((btn, i) => btn.addEventListener('click', () => {
+      plIdx = i;
+      trackIdx = 0;
+      renderTracks();
+      loadTrack(0, false);
+    }));
 
-    prevBtn.addEventListener('click', () => {
-      if (audio.currentTime > 3) {
-        audio.currentTime = 0;
-      } else {
-        load(index - 1, !audio.paused);
-      }
-    });
-
+    playBtn.addEventListener('click', () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
+    prevBtn.addEventListener('click', () => (audio.currentTime > 3 ? (audio.currentTime = 0) : loadTrack(trackIdx - 1, !audio.paused, false)));
     nextBtn.addEventListener('click', () => next(false));
-
     shuffleBtn.addEventListener('click', () => {
       shuffle = !shuffle;
       shuffleBtn.setAttribute('aria-pressed', String(shuffle));
     });
-
     repeatBtn.addEventListener('click', () => {
       repeat = repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off';
-      const label = repeat === 'off' ? 'Off' : repeat === 'all' ? 'All' : 'One';
-      repeatBtn.textContent = `Repeat: ${label}`;
-      repeatBtn.setAttribute('aria-label', `Repeat mode: ${repeat}`);
+      repeatBtn.textContent = `Repeat: ${repeat === 'off' ? 'Off' : repeat === 'all' ? 'All' : 'One'}`;
       repeatBtn.classList.toggle('border-primary', repeat !== 'off');
       repeatBtn.classList.toggle('text-primary', repeat !== 'off');
     });
-
-    volEl.addEventListener('input', () => {
-      audio.volume = Number(volEl.value);
-    });
-
+    volEl.addEventListener('input', () => { audio.volume = Number(volEl.value); });
     seekEl.addEventListener('input', () => {
       seeking = true;
-      if (Number.isFinite(audio.duration)) {
-        const target = (Number(seekEl.value) / 100) * audio.duration;
-        curEl.textContent = fmt(target);
-      }
+      if (Number.isFinite(audio.duration)) curEl.textContent = fmt((Number(seekEl.value) / 100) * audio.duration);
     });
-
     seekEl.addEventListener('change', () => {
-      if (Number.isFinite(audio.duration)) {
-        audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
-      }
+      if (Number.isFinite(audio.duration)) audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
       seeking = false;
-    });
-
-    trackBtns.forEach((btn, i) => {
-      btn.addEventListener('click', () => {
-        if (i === index) {
-          audio.paused ? audio.play().catch(() => {}) : audio.pause();
-        } else {
-          load(i, true);
-        }
-      });
     });
 
     audio.addEventListener('loadedmetadata', () => {
@@ -329,7 +410,7 @@ const tracks = [
       curEl.textContent = fmt(audio.currentTime);
     });
     audio.addEventListener('play', syncUI);
-    audio.addEventListener('pause', syncUI);
+    audio.addEventListener('pause', () => { saveBookmark(); syncUI(); });
     audio.addEventListener('ended', () => next(true));
   })();
 </script>

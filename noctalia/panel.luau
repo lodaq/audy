@@ -401,7 +401,7 @@ local function trackIndicator(active, index)
   local phase = animate and playback == "playing" and math.floor(state.position or 0) or 0
   local heights, bars = { 6, 14, 9 }, {}
   for i = 1, 3 do
-    table.insert(bars, ui.box({ width = 3, height = heights[(phase + i) % 3 + 1], fill = "tertiary" }))
+    table.insert(bars, ui.box({ width = 3, height = heights[(phase + i) % 3 + 1], fill = "primary" }))
   end
   return ui.row({ key = "playing-indicator", width = 24, align = "center", gap = 2 }, bars)
 end
@@ -410,9 +410,9 @@ local function mainView()
   local library, rows = {}, {}
   for _, name in ipairs(playlists) do
     local active = name == selected
-    local color = active and "tertiary" or "on_surface_variant"
+    local color = active and "primary" or "on_surface_variant"
     table.insert(library, ui.row({ key = "playlist-" .. name, height = 40, padding = 8, gap = 8,
-      radius = 8, align = "center", fill = active and "tertiary/0.14" or "surface_container_low",
+      radius = 8, align = "center", fill = active and "primary/0.14" or "surface_container_low",
       onClick = function() choose(name) end }, {
       ui.glyph({ name = "list", size = 14, color = color }),
       ui.label({ text = name, maxLines = 1, flexGrow = 1, color = color }),
@@ -436,11 +436,11 @@ local function mainView()
         control("play", path, playlistPath(selected))
       end }, {
       ui.label({ text = trackTitle(path), maxLines = 1, flexGrow = 1,
-        color = active and "tertiary" or "on_surface", fontSize = 15 }),
+        color = active and "primary" or "on_surface", fontSize = 15 }),
     })
     if view == "track-name" and selectedTrack == path then title = nameInput() end
     table.insert(rows, ui.dropZone({ accepts = { "track" }, value = tostring(index), onDrop = move }, {
-      ui.row({ height = 44, gap = 6, align = "center", radius = 8, fill = active and "tertiary/0.14" or "surface" }, {
+      ui.row({ height = 44, gap = 6, align = "center", radius = 8, fill = active and "primary/0.14" or "surface" }, {
         handle, trackIndicator(active, index),
         title, ui.label({ text = duration and stamp(duration) or "–", color = "on_surface_variant" }),
         icon("dots", "Track options", function() showMenu(path) end),
@@ -480,7 +480,7 @@ local function mainView()
     onChange = function(i) if playlists[tonumber(i) + 1] then choose(playlists[tonumber(i) + 1]) end end })
     or ui.scroll({ flexGrow = 1 }, library) }
   return (compact and ui.column or ui.row)({ flexGrow = 1, gap = 12 }, {
-    (compact and ui.row or ui.column)({ width = not compact and 196 or nil, padding = 8, fill = "surface_container_low" }, sidebar),
+    (compact and ui.row or ui.column)({ width = not compact and 196 or nil, padding = 8, radius = 12, fill = "surface_container_low" }, sidebar),
     ui.column({ flexGrow = 1, gap = 4 }, main),
   })
 end
@@ -533,7 +533,7 @@ local function transport()
   local inset = compact and 8 or 44
   table.insert(lower, 1, ui.box({ width = inset }))
   table.insert(lower, ui.box({ width = inset }))
-  return ui.column({ height = 112, justify = "center", padding = 8, gap = 8, fill = "surface_container_low" }, {
+  return ui.column({ height = 112, justify = "center", padding = 8, gap = 8, radius = 12, fill = "surface_container_low" }, {
     ui.row({ align = "center", gap = 8 }, {
       ui.label({ text = stamp(position), width = 36 }),
       ui.slider({ flexGrow = 1, min = 0, max = math.max(1, state.duration or 0), key = "playback-progress", step = 0.01, value = position,
@@ -583,7 +583,7 @@ local function pickerView()
           color = "on_surface_variant", maxLines = 1 }),
       }),
     }),
-    ui.column({ flexGrow = 1, gap = 8, padding = 10, radius = 14, fill = "surface_container_low",
+    ui.column({ flexGrow = 1, gap = 8, padding = 12, radius = 16, fill = "surface_container_low",
       border = "primary/0.18", borderWidth = 1 }, {
       ui.row({ gap = 6, align = "center" }, {
         ui.button({ glyph = "arrow-up", variant = "ghost", width = 32, height = 32,
