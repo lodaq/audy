@@ -1,0 +1,335 @@
+---
+const tracks = [
+  {
+    id: 'ambient-pulse',
+    title: 'Ambient Pulse',
+    artist: 'audy synth · 220 Hz A3',
+    duration: '0:12',
+    src: '/audio/ambient-pulse.mp3',
+  },
+  {
+    id: 'night-drive',
+    title: 'Night Drive',
+    artist: 'audy synth · 196 Hz G3',
+    duration: '0:12',
+    src: '/audio/night-drive.mp3',
+  },
+  {
+    id: 'clear-morning',
+    title: 'Clear Morning',
+    artist: 'audy synth · 261 Hz C4',
+    duration: '0:12',
+    src: '/audio/clear-morning.mp3',
+  },
+];
+---
+
+<div
+  id="audy-demo"
+  class="rounded-2xl border border-outline bg-surface p-5 sm:p-6 shadow-sm"
+  data-tracks={JSON.stringify(tracks)}
+>
+  <audio id="audy-audio" preload="metadata"></audio>
+
+  <div class="flex flex-col gap-5">
+    <!-- Now Playing Header -->
+    <div class="flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-xs font-mono uppercase tracking-wider text-primary">Now Playing</p>
+        <h3 id="audy-track-title" class="truncate text-lg font-semibold text-on-surface">
+          {tracks[0].title}
+        </h3>
+        <p id="audy-track-artist" class="truncate text-sm text-on-surface-variant">
+          {tracks[0].artist}
+        </p>
+      </div>
+      <span
+        id="audy-state-badge"
+        class="shrink-0 rounded-full border border-outline bg-surface-container px-3 py-1 text-xs font-mono text-on-surface-variant"
+        aria-live="polite"
+      >
+        Ready
+      </span>
+    </div>
+
+    <!-- Seek Bar -->
+    <div class="flex flex-col gap-1.5">
+      <label for="audy-seek" class="sr-only">Seek track position</label>
+      <input
+        id="audy-seek"
+        type="range"
+        min="0"
+        max="100"
+        value="0"
+        step="0.1"
+        class="h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-high accent-primary"
+      />
+      <div class="flex justify-between text-xs font-mono tabular-nums text-on-surface-variant">
+        <span id="audy-time-current">0:00</span>
+        <span id="audy-time-total">0:12</span>
+      </div>
+    </div>
+
+    <!-- Transport Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <button
+          id="audy-shuffle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Toggle shuffle"
+          class="rounded-lg border border-outline bg-surface-container px-2.5 py-2 text-xs font-mono text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface aria-pressed:border-primary aria-pressed:text-primary"
+        >
+          Shuffle
+        </button>
+        <button
+          id="audy-prev"
+          type="button"
+          aria-label="Previous track"
+          class="rounded-lg border border-outline bg-surface-container p-2 text-on-surface transition-colors hover:bg-surface-high"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+          </svg>
+        </button>
+        <button
+          id="audy-play"
+          type="button"
+          aria-label="Play"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary transition-colors hover:bg-primary-hover"
+        >
+          <svg id="audy-icon-play" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="audy-icon-pause" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 19h4V5H6zm8-14v14h4V5z" />
+          </svg>
+        </button>
+        <button
+          id="audy-next"
+          type="button"
+          aria-label="Next track"
+          class="rounded-lg border border-outline bg-surface-container p-2 text-on-surface transition-colors hover:bg-surface-high"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+          </svg>
+        </button>
+        <button
+          id="audy-repeat"
+          type="button"
+          aria-label="Repeat mode: off"
+          class="rounded-lg border border-outline bg-surface-container px-2.5 py-2 text-xs font-mono text-on-surface-variant transition-colors hover:bg-surface-high hover:text-on-surface"
+        >
+          Repeat: Off
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="audy-volume" class="text-xs font-mono text-on-surface-variant">Vol</label>
+        <input
+          id="audy-volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value="0.8"
+          aria-label="Volume"
+          class="h-1.5 w-24 cursor-pointer appearance-none rounded-full bg-surface-high accent-primary"
+        />
+      </div>
+    </div>
+
+    <!-- Playlist -->
+    <ul id="audy-playlist" class="divide-y divide-outline-subtle rounded-xl border border-outline-subtle bg-surface-container/60" role="listbox" aria-label="Demo playlist">
+      {tracks.map((track, idx) => (
+        <li>
+          <button
+            type="button"
+            data-track-index={idx}
+            class:list={[
+              'flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-surface-high/70',
+              idx === 0 ? 'text-primary font-medium' : 'text-on-surface',
+            ]}
+          >
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="w-4 text-xs font-mono text-on-surface-variant">{idx + 1}</span>
+              <span class="truncate">{track.title}</span>
+            </span>
+            <span class="shrink-0 text-xs font-mono tabular-nums text-on-surface-variant">{track.duration}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const root = document.getElementById('audy-demo');
+    const audio = document.getElementById('audy-audio') as HTMLAudioElement | null;
+    if (!root || !audio) return;
+
+    const tracks = JSON.parse(root.dataset.tracks || '[]') as Array<{
+      id: string;
+      title: string;
+      artist: string;
+      duration: string;
+      src: string;
+    }>;
+    if (!tracks.length) return;
+
+    const titleEl = document.getElementById('audy-track-title')!;
+    const artistEl = document.getElementById('audy-track-artist')!;
+    const badgeEl = document.getElementById('audy-state-badge')!;
+    const seekEl = document.getElementById('audy-seek') as HTMLInputElement;
+    const curEl = document.getElementById('audy-time-current')!;
+    const totEl = document.getElementById('audy-time-total')!;
+    const playBtn = document.getElementById('audy-play')!;
+    const iconPlay = document.getElementById('audy-icon-play')!;
+    const iconPause = document.getElementById('audy-icon-pause')!;
+    const prevBtn = document.getElementById('audy-prev')!;
+    const nextBtn = document.getElementById('audy-next')!;
+    const shuffleBtn = document.getElementById('audy-shuffle')!;
+    const repeatBtn = document.getElementById('audy-repeat')!;
+    const volEl = document.getElementById('audy-volume') as HTMLInputElement;
+    const trackBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-track-index]'));
+
+    let index = 0;
+    let shuffle = false;
+    let repeat: 'off' | 'all' | 'one' = 'off';
+    let seeking = false;
+
+    const fmt = (sec: number) => {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    };
+
+    const syncUI = () => {
+      const playing = !audio.paused && !audio.ended;
+      iconPlay.classList.toggle('hidden', playing);
+      iconPause.classList.toggle('hidden', !playing);
+      playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      badgeEl.textContent = playing ? 'Playing' : (audio.currentTime > 0 ? 'Paused' : 'Ready');
+      trackBtns.forEach((btn, i) => {
+        btn.classList.toggle('text-primary', i === index);
+        btn.classList.toggle('font-medium', i === index);
+        btn.classList.toggle('text-on-surface', i !== index);
+      });
+    };
+
+    const load = (nextIndex: number, autoplay = false) => {
+      index = (nextIndex + tracks.length) % tracks.length;
+      const track = tracks[index];
+      audio.src = track.src;
+      titleEl.textContent = track.title;
+      artistEl.textContent = track.artist;
+      totEl.textContent = track.duration;
+      curEl.textContent = '0:00';
+      seekEl.value = '0';
+      if (autoplay) {
+        audio.play().catch(() => {});
+      }
+      syncUI();
+    };
+
+    const next = (fromEnd = false) => {
+      if (fromEnd && repeat === 'one') {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+        return;
+      }
+      if (shuffle && tracks.length > 1) {
+        let pick = index;
+        while (pick === index) pick = Math.floor(Math.random() * tracks.length);
+        load(pick, true);
+        return;
+      }
+      if (index + 1 < tracks.length) {
+        load(index + 1, true);
+      } else if (repeat === 'all' || !fromEnd) {
+        load(0, true);
+      } else {
+        syncUI();
+      }
+    };
+
+    audio.volume = Number(volEl.value);
+    load(0, false);
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+      } else {
+        load(index - 1, !audio.paused);
+      }
+    });
+
+    nextBtn.addEventListener('click', () => next(false));
+
+    shuffleBtn.addEventListener('click', () => {
+      shuffle = !shuffle;
+      shuffleBtn.setAttribute('aria-pressed', String(shuffle));
+    });
+
+    repeatBtn.addEventListener('click', () => {
+      repeat = repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off';
+      const label = repeat === 'off' ? 'Off' : repeat === 'all' ? 'All' : 'One';
+      repeatBtn.textContent = `Repeat: ${label}`;
+      repeatBtn.setAttribute('aria-label', `Repeat mode: ${repeat}`);
+      repeatBtn.classList.toggle('border-primary', repeat !== 'off');
+      repeatBtn.classList.toggle('text-primary', repeat !== 'off');
+    });
+
+    volEl.addEventListener('input', () => {
+      audio.volume = Number(volEl.value);
+    });
+
+    seekEl.addEventListener('input', () => {
+      seeking = true;
+      if (Number.isFinite(audio.duration)) {
+        const target = (Number(seekEl.value) / 100) * audio.duration;
+        curEl.textContent = fmt(target);
+      }
+    });
+
+    seekEl.addEventListener('change', () => {
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
+      }
+      seeking = false;
+    });
+
+    trackBtns.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        if (i === index) {
+          audio.paused ? audio.play().catch(() => {}) : audio.pause();
+        } else {
+          load(i, true);
+        }
+      });
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(audio.duration)) totEl.textContent = fmt(audio.duration);
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (seeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      seekEl.value = String((audio.currentTime / audio.duration) * 100);
+      curEl.textContent = fmt(audio.currentTime);
+    });
+    audio.addEventListener('play', syncUI);
+    audio.addEventListener('pause', syncUI);
+    audio.addEventListener('ended', () => next(true));
+  })();
+</script>

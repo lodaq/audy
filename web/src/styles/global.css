@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "../../../design-system/web/tokens.css";
+
+@theme {
+  --color-bg: var(--audy-bg);
+  --color-surface: var(--audy-surface);
+  --color-surface-container: var(--audy-surface-container);
+  --color-surface-high: var(--audy-surface-container-high);
+  --color-on-surface: var(--audy-on-surface);
+  --color-on-surface-variant: var(--audy-on-surface-variant);
+  --color-primary: var(--audy-primary);
+  --color-primary-hover: var(--audy-primary-hover);
+  --color-on-primary: var(--audy-on-primary);
+  --color-accent: var(--audy-accent);
+  --color-outline: var(--audy-outline);
+  --color-outline-subtle: var(--audy-outline-subtle);
+  --font-sans: var(--audy-font-sans);
+  --font-mono: var(--audy-font-mono);
+}
+
+@layer base {
+  html {
+    background-color: var(--audy-bg);
+    color: var(--audy-on-surface);
+    font-family: var(--audy-font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--audy-bg);
+    color: var(--audy-on-surface);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--audy-primary);
+    outline-offset: 2px;
+  }
+}

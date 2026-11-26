@@ -1,0 +1,24 @@
+id = "sebaq/audy"
+name = "audy"
+version = "1.0.0"
+plugin_api = 36
+author = "sebaq"
+license = "MIT"
+icon = "music"
+description = "Manage local playlists and play them with mpv."
+dependencies = ["mpv", "python3", "ffprobe"]
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 760
+height = 560
+placement = "attached"
+position = "auto"
+open_near_click = true
+capture_keys = ["Up", "Down"]
+keyboard_focus = "exclusive"
+
+[[widget]]
+id = "button"
+entry = "widget.luau"

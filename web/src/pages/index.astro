@@ -1,0 +1,262 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import DemoPlayer from '../components/DemoPlayer.astro';
+import audyIcon from '../assets/audy-icon.png';
+
+const features = [
+  {
+    title: 'Instant Playback',
+    description: 'Built around a single persistent mpv IPC engine on Linux and native audio backends elsewhere — zero startup lag.',
+  },
+  {
+    title: 'Zero Bloat',
+    description: 'No Electron, no bundled browser, no background telemetry. Minimal memory and CPU footprint at all times.',
+  },
+  {
+    title: 'Smart Queue & Resume',
+    description: 'Per-track position memory, repeat off/all/one, shuffle, and instant end-of-track advance.',
+  },
+  {
+    title: 'Portable M3U Playlists',
+    description: 'Plain-text .m3u playlists stored locally. Your library stays yours with zero lock-in.',
+  },
+  {
+    title: 'One Design System',
+    description: 'Shared semantic color, spacing, and typography tokens across Noctalia, web, mobile, and desktop.',
+  },
+  {
+    title: 'Keyboard-First Control',
+    description: 'Navigate playlists, seek, and toggle playback without lifting your hands from the keyboard.',
+  },
+];
+
+const platforms = [
+  {
+    name: 'Arch Linux (Noctalia)',
+    status: 'Available Now',
+    available: true,
+    detail: 'Native Noctalia shell plugin (sebaq/audy) powered by mpv IPC and Luau.',
+  },
+  {
+    name: 'Android',
+    status: 'Coming Soon',
+    available: false,
+    detail: 'Jetpack Compose UI using audy Material 3 design tokens.',
+  },
+  {
+    name: 'iOS & macOS',
+    status: 'Coming Soon',
+    available: false,
+    detail: 'Native SwiftUI & AVFoundation engine with shared Apple tokens.',
+  },
+  {
+    name: 'Windows',
+    status: 'Coming Soon',
+    available: false,
+    detail: 'WinUI 3 native desktop client with Fluent theme dictionaries.',
+  },
+];
+---
+
+<Layout>
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-outline-subtle bg-bg/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#top" class="flex items-center gap-2.5 text-on-surface no-underline">
+        <Picture
+          src={audyIcon}
+          formats={['avif', 'webp']}
+          width={32}
+          height={32}
+          alt="audy app icon"
+          class="h-8 w-8 rounded-lg"
+          loading="eager"
+        />
+        <span class="text-base font-bold tracking-tight">audy</span>
+      </a>
+
+      <nav aria-label="Primary" class="flex items-center gap-5 text-sm text-on-surface-variant">
+        <a href="#demo" class="hidden transition-colors hover:text-on-surface sm:inline">Demo</a>
+        <a href="#features" class="hidden transition-colors hover:text-on-surface sm:inline">Features</a>
+        <a href="#platforms" class="transition-colors hover:text-on-surface">Platforms</a>
+        <button
+          id="audy-theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-outline bg-surface-container text-on-surface transition-colors hover:bg-surface-high"
+        >
+          <svg id="theme-sun" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+          </svg>
+          <svg id="theme-moon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="mx-auto max-w-5xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
+      <div class="flex flex-col items-start gap-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-outline bg-surface-container px-3 py-1 text-xs font-mono text-on-surface-variant">
+          <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+          <span>Available for Arch Linux (Noctalia) · Multi-OS coming soon</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <Picture
+            src={audyIcon}
+            formats={['avif', 'webp']}
+            width={64}
+            height={64}
+            alt="audy audio player icon"
+            class="h-14 w-14 rounded-2xl border border-outline shadow-sm sm:h-16 sm:w-16"
+            loading="eager"
+          />
+          <h1 class="text-4xl font-bold tracking-tight text-on-surface sm:text-6xl">
+            Audio playback,<br class="hidden sm:inline" /> distilled to speed.
+          </h1>
+        </div>
+
+        <p class="max-w-2xl text-base leading-relaxed text-on-surface-variant sm:text-lg">
+          <strong>audy</strong> is a minimal, high-performance audio player built for people who care about instant response, clean design, and zero bloat.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href="#platforms"
+            class="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
+          >
+            Get audy for Arch Linux
+          </a>
+          <a
+            href="#demo"
+            class="inline-flex items-center justify-center rounded-xl border border-outline bg-surface-container px-5 py-3 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-high"
+          >
+            Try Interactive Demo
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Demo Player -->
+    <section id="demo" class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+      <div class="mb-6 flex flex-col gap-2">
+        <h2 class="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Interactive Demo</h2>
+        <p class="text-sm text-on-surface-variant">
+          Native <code class="rounded bg-surface-container px-1.5 py-0.5 font-mono text-xs">&lt;audio&gt;</code> playback with vanilla JS — zero frameworks, styled with the shared audy design system.
+        </p>
+      </div>
+      <DemoPlayer />
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <div class="mb-8 flex flex-col gap-2">
+        <h2 class="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Built for performance</h2>
+        <p class="text-sm text-on-surface-variant">Every detail is engineered to stay fast, predictable, and visually consistent.</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((f) => (
+          <article class="rounded-xl border border-outline-subtle bg-surface p-5">
+            <h3 class="text-base font-semibold text-on-surface">{f.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-on-surface-variant">{f.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Platforms -->
+    <section id="platforms" class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+      <div class="mb-8 flex flex-col gap-2">
+        <h2 class="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Platforms &amp; Roadmap</h2>
+        <p class="text-sm text-on-surface-variant">
+          Shipping today on Arch Linux via Noctalia, with native clients on the way for every major OS.
+        </p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        {platforms.map((p) => (
+          <div class="flex flex-col justify-between gap-3 rounded-xl border border-outline-subtle bg-surface p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-semibold text-on-surface">{p.name}</h3>
+              <span
+                class:list={[
+                  'rounded-full px-2.5 py-0.5 text-xs font-mono',
+                  p.available
+                    ? 'bg-accent/15 text-accent border border-accent/30'
+                    : 'bg-surface-container text-on-surface-variant border border-outline-subtle',
+                ]}
+              >
+                {p.status}
+              </span>
+            </div>
+            <p class="text-sm text-on-surface-variant">{p.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-6 rounded-xl border border-outline bg-surface-container p-4">
+        <p class="mb-2 text-xs font-mono uppercase tracking-wider text-on-surface-variant">Arch Linux · Noctalia Plugin</p>
+        <pre class="overflow-x-auto text-xs font-mono text-on-surface"><code>git clone https://github.com/sebaq/audy.git
+ln -s "$PWD/audy/noctalia" ~/.local/share/noctalia/plugins/audy
+noctalia msg plugins enable sebaq/audy</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-outline-subtle bg-surface/50">
+    <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-on-surface-variant sm:flex-row sm:items-center sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <Picture
+          src={audyIcon}
+          formats={['avif', 'webp']}
+          width={24}
+          height={24}
+          alt="audy icon"
+          class="h-6 w-6 rounded-md"
+        />
+        <span class="font-semibold text-on-surface">audy</span>
+        <span>· MIT License</span>
+      </div>
+      <div class="flex items-center gap-5 text-xs font-mono">
+        <a href="#demo" class="hover:text-on-surface">Demo</a>
+        <a href="#features" class="hover:text-on-surface">Features</a>
+        <a href="#platforms" class="hover:text-on-surface">Platforms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const btn = document.getElementById('audy-theme-toggle');
+      const sun = document.getElementById('theme-sun');
+      const moon = document.getElementById('theme-moon');
+      if (!btn || !sun || !moon) return;
+
+      const sync = () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const isDark = current === 'dark';
+        sun.classList.toggle('hidden', !isDark);
+        moon.classList.toggle('hidden', isDark);
+        btn.setAttribute('aria-pressed', String(isDark));
+      };
+
+      sync();
+      btn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('audy-theme', next);
+        } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+</Layout>
