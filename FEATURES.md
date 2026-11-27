@@ -27,7 +27,7 @@
   - Shows playlist track count and total duration (probed asynchronously via `ffprobe`).
   - **Rename**: Inline playlist rename (updates active playback `origin` if currently playing).
   - **Delete playlist**: Confirmation prompt (`"Audio files are not touched."`), disabled when only 1 playlist remains.
-- `[ ]` **Reorder playlists**: Drag-and-drop and keyboard reordering of playlists in the sidebar, persisted in a `.order.json` sidecar file so `.m3u` filenames stay untouched.
+- `[~]` **Reorder playlists**: Drag-and-drop and keyboard reordering of playlists in the sidebar (supported via Move up/down in Android's Sidebar), persisted in a `.order.json` sidecar file so `.m3u` filenames stay untouched.
 
 ---
 
@@ -45,7 +45,7 @@
   - **Remove from playlist**: Removes the entry from the `.m3u` file and stops playback if that track was active; leaves the audio file untouched.
 
 ### Add-Tracks File Picker
-- `[x]` **Folder navigation**: Starts at `~/music` with parent-folder (`Up`) button, editable path bar, and clickable subfolders.
+- `[x]` **Folder navigation**: Starts at `~/music` with parent-folder (`Up`) button, editable path bar, and clickable subfolders (`~/Music` / MediaStore folder browser + system document picker on Android).
 - `[x]` **Live filter**: Case-insensitive filename search box with clear (`x`) button.
 - `[x]` **Multi-select audio files**: Supports 10 formats (`mp3`, `flac`, `ogg`, `opus`, `wav`, `m4a`, `aac`, `wma`, `aiff`, `alac`), skips hidden dotfiles, shows selection count, `Clear`, `Cancel`, and `Add N` (deduplicates tracks already in the playlist).
 
@@ -68,7 +68,8 @@
 ## 4. Engine, Storage & System Integration
 
 - `[x]` **Headless `mpv` IPC engine**: Single-instance headless `mpv` (`--no-video`, `--idle=yes`, `--keep-open=yes`) controlled over a private UNIX socket (`$XDG_RUNTIME_DIR/noctalia-playlists-$UID/mpv.sock`) with `flock` locking.
-- `[x]` **Instant track advance**: `advance.lua` mpv script observes `eof-reached` and triggers immediate advancement even when the UI is closed or not polling.
+- `[~]` **Android Media3 background engine**: `ExoPlayer` + `MediaSessionService` (`android/`) with foreground playback notification, lock-screen / headset transport integration, audio focus, and noisy-audio pause.
+- `[x]` **Instant track advance**: `advance.lua` mpv script observes `eof-reached` and triggers immediate advancement even when the UI is closed or not polling (handled natively via `Player.STATE_ENDED` in `AudyPlaybackEngine` on Android).
 - `[x]` **Per-track resume bookmarks**: Global per-file-path `time-pos` saved every 10s while playing and on pause/stop/switch in `.positions/<sha256>` (active for all tracks); resumes on play and deletes the bookmark on track completion.
-- `[x]` **Local-first M3U storage**: Standard `.m3u` / `#EXTM3U` files in `~/.local/share/audio-playlists/`, plus `.transport.json` and `.shown`.
+- `[x]` **Local-first M3U storage**: Standard `.m3u` / `#EXTM3U` files in `~/.local/share/audio-playlists/` (and `filesDir/audio-playlists/` on Android), plus `.order.json`, `.transport.json`, and `.shown`.
 - `[x]` **Bar widget (Noctalia)**: Shows playback state and scrolling marquee track title; clicking toggles the player panel.
